@@ -1,0 +1,23 @@
+# Blueprint do Render: cria a API .NET (backend/) como serviço Docker.
+# No Render: New > Blueprint > escolha este repositório.
+services:
+  - type: web
+    name: baitaquadra-api
+    runtime: docker
+    plan: free
+    region: oregon            # mesma região do Supabase (us-west-2)
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Connection string do Supabase (Session pooler, porta 5432). Preencha no painel do Render.
+      - key: ConnectionStrings__Supabase
+        sync: false
+      # Chave de assinatura do JWT, gerada pelo Render
+      - key: Jwt__Chave
+        generateValue: true
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: TZ
+        value: America/Sao_Paulo
