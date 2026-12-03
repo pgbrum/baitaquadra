@@ -5,7 +5,8 @@ export type Modal =
   | { tipo: 'reserva'; quadraId?: string; data?: string; hora?: string }
   | { tipo: 'detalheReserva'; reserva: Reserva }
   | { tipo: 'cliente'; cliente?: Cliente }
-  | { tipo: 'quadra'; quadra?: Quadra };
+  | { tipo: 'quadra'; quadra?: Quadra }
+  | { tipo: 'configuracoes' };
 
 // Controla qual modal está aberto (renderizado uma vez no Layout)
 @Injectable({ providedIn: 'root' })

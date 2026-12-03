@@ -5,13 +5,30 @@ import { AgendaComponent } from './pages/agenda/agenda.component';
 import { QuadrasComponent } from './pages/quadras/quadras.component';
 import { ClientesComponent } from './pages/clientes/clientes.component';
 import { LoginComponent } from './pages/login/login.component';
-import { authGuard, visitanteGuard } from './core/auth/auth.guard';
+import { PortalLayoutComponent } from './portal/portal-layout.component';
+import { PortalHorariosComponent } from './portal/horarios/portal-horarios.component';
+import { PortalReservasComponent } from './portal/reservas/portal-reservas.component';
+import { PortalSaldoComponent } from './portal/saldo/portal-saldo.component';
+import { authGuard, clienteGuard, visitanteGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
-  // Rota Pública (Sem o menu lateral)
+  // Rota Pública (login e cadastro de cliente)
   { path: 'login', component: LoginComponent, canActivate: [visitanteGuard] },
 
-  // Rotas Privadas (Dentro do Layout) - exigem login
+  // Portal do cliente
+  {
+    path: 'portal',
+    component: PortalLayoutComponent,
+    canActivate: [clienteGuard],
+    children: [
+      { path: '', redirectTo: 'horarios', pathMatch: 'full' },
+      { path: 'horarios', component: PortalHorariosComponent },
+      { path: 'reservas', component: PortalReservasComponent },
+      { path: 'saldo', component: PortalSaldoComponent },
+    ]
+  },
+
+  // Gestão da arena (Dentro do Layout) - exige login de administrador
   {
     path: '',
     component: LayoutComponent,

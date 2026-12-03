@@ -34,12 +34,32 @@ public static class TipoReserva
     public static readonly string[] Todos = [Locacao, Aula, Torneio];
 }
 
+public static class Papel
+{
+    public const string Admin = "admin";
+    public const string Cliente = "cliente";
+}
+
 public class Usuario
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Nome { get; set; } = "";
     public string Email { get; set; } = "";
     public string SenhaHash { get; set; } = "";
+    // "admin" = gestão da arena; "cliente" = portal do cliente (ligado a um registro de clientes)
+    public string Papel { get; set; } = Models.Papel.Admin;
+    public Guid? ClienteId { get; set; }
+    public Cliente? Cliente { get; set; }
+}
+
+/// <summary>Extrato do saldo do cliente: recargas (+), reservas (-) e estornos (+).</summary>
+public class SaldoMovimento
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ClienteId { get; set; }
+    public decimal Valor { get; set; }
+    public string Descricao { get; set; } = "";
+    public DateTime CriadoEm { get; set; } = DateTime.Now;
 }
 
 public class Cliente

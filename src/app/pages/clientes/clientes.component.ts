@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { ClienteService } from '../../core/services/cliente.service';
 import { SyncService } from '../../core/services/sync.service';
 import { Cliente, NIVEIS } from '../../core/models/baita-quadra.models';
@@ -22,11 +23,19 @@ export class ClientesComponent {
 
   niveis = NIVEIS;
   busca = signal('');
+  buscaUrl = signal(''); // preenche o campo quando a busca vem do cabeçalho
   nivel = signal('');
   ordem = signal<'nome' | 'ultimaVisita'>('nome');
   private debounce?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    // Busca vinda do campo do cabeçalho (/clientes?busca=...)
+    inject(ActivatedRoute).queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => {
+      const busca = p.get('busca')?.trim() ?? '';
+      this.buscaUrl.set(busca);
+      this.busca.set(busca);
+    });
+
     // Recarrega ao mudar filtros ou quando algum cliente é criado/editado
     effect(() => {
       const filtro = { busca: this.busca(), nivel: this.nivel(), ordem: this.ordem() };

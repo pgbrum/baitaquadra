@@ -57,6 +57,23 @@ create table if not exists public.reservas (
 create index if not exists ix_reservas_quadra_inicio on public.reservas (quadra_id, inicio);
 create index if not exists ix_reservas_cliente on public.reservas (cliente_id);
 
+-- Portal do cliente: usuários com papel "cliente" ficam ligados a um registro de clientes
+alter table public.usuarios add column if not exists papel text not null default 'admin';
+alter table public.usuarios add column if not exists cliente_id uuid references public.clientes(id) on delete cascade;
+do $$ begin
+    alter table public.usuarios add constraint usuarios_papel_valido check (papel in ('admin', 'cliente'));
+exception when duplicate_object then null; end $$;
+
+-- Extrato do saldo do cliente (recargas, pagamentos de reserva e estornos)
+create table if not exists public.saldo_movimentos (
+    id          uuid primary key default gen_random_uuid(),
+    cliente_id  uuid not null references public.clientes(id) on delete cascade,
+    valor       numeric(12,2) not null,
+    descricao   text not null default '',
+    criado_em   timestamp without time zone not null default now()
+);
+create index if not exists ix_saldo_movimentos_cliente on public.saldo_movimentos (cliente_id, criado_em desc);
+
 -- ---------------------------------------------------------------------
 -- Segurança: o acesso aos dados passa a ser feito somente pela API .NET,
 -- que conecta com o usuário "postgres" (ignora RLS). Com RLS ligado e sem
@@ -67,3 +84,4 @@ alter table public.usuarios enable row level security;
 alter table public.quadras  enable row level security;
 alter table public.clientes enable row level security;
 alter table public.reservas enable row level security;
+alter table public.saldo_movimentos enable row level security;

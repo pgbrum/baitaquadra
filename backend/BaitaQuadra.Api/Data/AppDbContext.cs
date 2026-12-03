@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Quadra> Quadras => Set<Quadra>();
     public DbSet<Reserva> Reservas => Set<Reserva>();
+    public DbSet<SaldoMovimento> SaldoMovimentos => Set<SaldoMovimento>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -20,6 +21,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.ToTable("usuarios");
             e.HasIndex(u => u.Email).IsUnique();
+            e.HasOne(u => u.Cliente).WithMany().HasForeignKey(u => u.ClienteId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<SaldoMovimento>(e =>
+        {
+            e.ToTable("saldo_movimentos");
+            e.Property(m => m.Valor).HasColumnType("numeric(12,2)");
+            e.Property(m => m.CriadoEm).HasColumnType("timestamp without time zone");
+            e.HasOne<Cliente>().WithMany().HasForeignKey(m => m.ClienteId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<Cliente>(e =>

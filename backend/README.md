@@ -56,7 +56,24 @@ O front envia o token automaticamente (`src/app/core/auth/auth.interceptor.ts`) 
 | Método | Rota | Uso no front |
 |---|---|---|
 | POST | `/api/auth/login` (`?lembrar=true`) | Tela Login — `{ email, senha }` → `{ token, expiraEm, usuario }` |
-| GET | `/api/auth/me` | Usuário logado |
+| GET | `/api/auth/me` | Usuário logado (menu 👤 do cabeçalho) |
+| PUT | `/api/auth/perfil` | Configurações — `{ nome, email }` |
+| PUT | `/api/auth/senha` | Configurações — `{ senhaAtual, novaSenha }` (mín. 6 caracteres) |
+| POST | `/api/auth/registrar` | Login → "Criar conta" — `{ nome, email, contato, senha }` cria cliente + usuário com papel `cliente` |
+
+### Portal do cliente (papel `cliente`)
+
+O token traz o claim `papel` (`admin` ou `cliente`). As rotas de gestão acima exigem `admin`;
+as rotas abaixo exigem `cliente` e usam o cliente do token, nunca um id da requisição.
+
+| Método | Rota | Uso no front |
+|---|---|---|
+| GET | `/api/portal/agenda?data=yyyy-MM-dd` | Reservar quadra — situação de cada horário: `livre`, `ocupada`, `manutencao`, `passado`, `minha` (sem nomes) |
+| POST | `/api/portal/reservas` | `{ quadraId, inicio, horas }` — debita o saldo; 400 se saldo insuficiente, 409 se o horário foi tomado |
+| GET | `/api/portal/reservas` | Minhas reservas |
+| POST | `/api/portal/reservas/{id}/cancelar` | Cancela reserva futura e estorna o valor |
+| GET | `/api/portal/saldo` | Saldo e extrato (`saldo_movimentos`) |
+| POST | `/api/portal/saldo` | `{ valor }` (1 a 5000) — credita direto, sem gateway de pagamento |
 | GET | `/api/clientes?busca=&nivel=&ordem=nome\|ultimaVisita` | Tela Clientes (formato `Cliente`) |
 | GET/POST/PUT/DELETE | `/api/clientes/{id}` | "+ Adicionar Cliente" |
 | GET | `/api/quadras?status=` | Tela Quadras (formato `Quadra`, ordenado por nome) |

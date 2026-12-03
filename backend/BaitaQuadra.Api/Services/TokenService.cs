@@ -30,6 +30,7 @@ public class TokenService(JwtOptions opcoes)
                 new Claim(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, usuario.Email),
                 new Claim(ClaimTypes.Name, usuario.Nome),
+                new Claim("papel", usuario.Papel),
             ],
             expires: expira,
             signingCredentials: credenciais);

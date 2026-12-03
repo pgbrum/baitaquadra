@@ -2,12 +2,14 @@ using BaitaQuadra.Api.Data;
 using BaitaQuadra.Api.Dtos;
 using BaitaQuadra.Api.Models;
 using BaitaQuadra.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace BaitaQuadra.Api.Controllers;
 
 [ApiController]
+[Authorize(Policy = Politicas.Admin)]
 [Route("api/dashboard")]
 public class DashboardController(AppDbContext db, IConfiguration config) : ControllerBase
 {

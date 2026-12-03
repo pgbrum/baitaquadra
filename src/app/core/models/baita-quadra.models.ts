@@ -7,10 +7,74 @@ export const NIVEIS: NivelCliente[] = ['Iniciante', 'Intermédio', 'Avançado'];
 export const STATUS_QUADRA: StatusQuadra[] = ['Disponível', 'Ocupada', 'Manutenção'];
 export const TIPOS_RESERVA: TipoReserva[] = ['LOCAÇÃO', 'AULA', 'TORNEIO'];
 
+export type Papel = 'admin' | 'cliente';
+
 export interface Usuario {
   id: string;
   nome: string;
   email: string;
+  papel: Papel;
+}
+
+export interface RegistroInput {
+  nome: string;
+  email: string;
+  contato?: string;
+  senha: string;
+}
+
+// ---------- Portal do cliente ----------
+export type SituacaoHorario = 'livre' | 'ocupada' | 'manutencao' | 'passado' | 'minha';
+
+export interface PortalHorario {
+  hora: string;
+  situacao: SituacaoHorario;
+}
+
+export interface PortalQuadra {
+  id: string;
+  nome: string;
+  tipo: string;
+  esporte: string;
+  iluminacao: string;
+  dimensoes: string;
+  valorHora: number;
+  status: StatusQuadra;
+  horarios: PortalHorario[];
+}
+
+export interface PortalAgenda {
+  data: string;
+  horas: string[];
+  quadras: PortalQuadra[];
+}
+
+export interface PortalReserva {
+  id: string;
+  quadraId: string;
+  quadraNome: string;
+  inicio: string;
+  fim: string;
+  horario: string;
+  status: StatusReserva;
+  valor: number;
+  pago: boolean;
+  podeCancelar: boolean;
+}
+
+export interface SaldoMovimento {
+  id: string;
+  valor: number;
+  descricao: string;
+  criadoEm: string;
+}
+
+export interface PortalSaldo {
+  nome: string;
+  email: string;
+  contato: string;
+  saldo: number;
+  movimentos: SaldoMovimento[];
 }
 
 export interface LoginResponse {

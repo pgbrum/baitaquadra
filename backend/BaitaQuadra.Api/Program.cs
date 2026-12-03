@@ -1,7 +1,9 @@
+using BaitaQuadra.Api;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using BaitaQuadra.Api.Data;
+using BaitaQuadra.Api.Models;
 using BaitaQuadra.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -35,9 +37,15 @@ builder.Services
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Chave)),
         ClockSkew = TimeSpan.FromMinutes(1),
     });
-// Todas as rotas exigem login, exceto as marcadas com [AllowAnonymous]/AllowAnonymous()
-builder.Services.AddAuthorization(o => o.FallbackPolicy =
-    new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, o => o.MapInboundClaims = false);
+// Rotas de gestão exigem papel "admin"; o portal do cliente exige papel "cliente".
+// Sem atributo, vale a política de admin (exceto [AllowAnonymous]).
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(Politicas.Admin, p => p.RequireAuthenticatedUser().RequireClaim("papel", Papel.Admin));
+    o.AddPolicy(Politicas.Cliente, p => p.RequireAuthenticatedUser().RequireClaim("papel", Papel.Cliente));
+    o.FallbackPolicy = o.GetPolicy(Politicas.Admin);
+});
 
 // ---------- CORS para o Angular (ng serve em :4200 e deploy na Vercel) ----------
 var origens = builder.Configuration.GetSection("Cors:Origens").Get<string[]>() ?? ["http://localhost:4200"];

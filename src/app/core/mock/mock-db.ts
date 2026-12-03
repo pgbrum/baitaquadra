@@ -3,7 +3,7 @@ import { Cliente, NivelCliente, Quadra, Reserva, StatusQuadra, TipoReserva } fro
 // "Banco" do modo demonstração: fica em memória e é copiado para o sessionStorage,
 // então sobrevive a um F5 e é descartado ao fechar o navegador.
 
-export const MOCK_USUARIO = { id: 'u-1', nome: 'Administrador', email: 'admin@baitaquadra.com' };
+export const MOCK_USUARIO = { id: 'u-1', nome: 'Administrador', email: 'admin@baitaquadra.com', papel: 'admin' as const };
 export const MOCK_SENHA = 'admin123';
 
 const CHAVE = 'baitaquadra.demo';
