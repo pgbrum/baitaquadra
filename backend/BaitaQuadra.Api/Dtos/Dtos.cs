@@ -4,8 +4,15 @@ namespace BaitaQuadra.Api.Dtos;
 
 // ---------- Auth ----------
 public record LoginRequest([Required, EmailAddress] string Email, [Required] string Senha);
-public record UsuarioDto(Guid Id, string Nome, string Email);
+public record UsuarioDto(Guid Id, string Nome, string Email, string Papel);
+public record RegistroInput(
+    [Required, StringLength(120)] string Nome,
+    [Required, EmailAddress] string Email,
+    [StringLength(60)] string? Contato,
+    [Required, MinLength(6)] string Senha);
 public record LoginResponse(string Token, DateTime ExpiraEm, UsuarioDto Usuario);
+public record PerfilInput([Required, StringLength(120)] string Nome, [Required, EmailAddress] string Email);
+public record SenhaInput([Required] string SenhaAtual, [Required, MinLength(6)] string NovaSenha);
 
 // ---------- Clientes (mesmo formato da interface Cliente do front) ----------
 public record ClienteDto(
@@ -51,6 +58,22 @@ public record ReservaInput(
     decimal? Valor,
     bool? Pago,
     string? Status);
+
+// ---------- Portal do cliente ----------
+// Situação de cada horário: livre, ocupada, manutencao, passado ou minha (reserva do próprio cliente).
+// Nunca expõe quem reservou.
+public record PortalHorarioDto(string Hora, string Situacao);
+public record PortalQuadraDto(
+    Guid Id, string Nome, string Tipo, string Esporte, string Iluminacao, string Dimensoes,
+    decimal ValorHora, string Status, List<PortalHorarioDto> Horarios);
+public record PortalAgendaDto(DateOnly Data, List<string> Horas, List<PortalQuadraDto> Quadras);
+public record PortalReservaInput([Required] Guid QuadraId, [Required] DateTime Inicio, [Range(1, 4)] int Horas = 1);
+public record PortalReservaDto(
+    Guid Id, Guid QuadraId, string QuadraNome, DateTime Inicio, DateTime Fim, string Horario,
+    string Status, decimal Valor, bool Pago, bool PodeCancelar);
+public record SaldoMovimentoDto(Guid Id, decimal Valor, string Descricao, DateTime CriadoEm);
+public record PortalSaldoDto(string Nome, string Email, string Contato, decimal Saldo, List<SaldoMovimentoDto> Movimentos);
+public record RecargaInput([Range(1, 5000)] decimal Valor);
 
 // ---------- Agenda ----------
 public record AgendaQuadraDto(Guid Id, string Nome, string Tipo, string Status, List<ReservaDto> Reservas);

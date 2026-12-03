@@ -23,6 +23,11 @@ export class ReservaService {
     }
   }
 
+  // Próximas reservas sem mexer na lista do Dashboard (usado pelas notificações do cabeçalho)
+  listarProximos(limite = 10) {
+    return firstValueFrom(this.http.get<Reserva[]>(`${API_URL}/reservas/proximos`, { params: { limite } }));
+  }
+
   obterAgenda(data: string) {
     return firstValueFrom(this.http.get<Agenda>(`${API_URL}/agenda`, { params: { data } }));
   }

@@ -10,7 +10,7 @@
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
   <div class="p-4 border-b border-gray-100 flex gap-4">
-    <input type="text" placeholder="Buscar por nome ou telefone..." (input)="buscar($any($event.target).value)" class="flex-1 border border-gray-200 px-4 py-2 rounded-lg outline-none focus:border-primary">
+    <input type="text" placeholder="Buscar por nome ou telefone..." [value]="buscaUrl()" (input)="buscar($any($event.target).value)" class="flex-1 border border-gray-200 px-4 py-2 rounded-lg outline-none focus:border-primary">
     <select aria-label="Filtrar por nível" (change)="nivel.set($any($event.target).value)"
             class="border border-gray-200 px-4 py-2 rounded-lg font-medium text-gray-600 hover:bg-gray-50 bg-white outline-none focus:border-primary cursor-pointer"
             [ngClass]="nivel() ? '!border-primary !text-primary' : ''">

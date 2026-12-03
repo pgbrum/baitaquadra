@@ -53,6 +53,17 @@ function responder(req: HttpRequest<unknown>, rota: string): Observable<HttpResp
   if (!req.headers.get('Authorization')?.startsWith('Bearer mock-')) return falha(401, 'Não autenticado.');
 
   if (rota === '/auth/me' && method === 'GET') return ok(MOCK_USUARIO);
+  if (rota === '/auth/perfil' && method === 'PUT') {
+    const { nome, email } = req.body as { nome: string; email: string };
+    if (!nome?.trim()) return invalido('nome', 'Informe o nome.');
+    Object.assign(MOCK_USUARIO, { nome: nome.trim(), email: email.trim().toLowerCase() });
+    return ok(MOCK_USUARIO);
+  }
+  if (rota === '/auth/senha' && method === 'PUT') {
+    const { senhaAtual } = req.body as { senhaAtual: string };
+    if (senhaAtual !== MOCK_SENHA) return invalido('senhaAtual', 'Senha atual incorreta.');
+    return ok(null, 204);
+  }
 
   // ---------------- Clientes ----------------
   if (rota === '/clientes') {

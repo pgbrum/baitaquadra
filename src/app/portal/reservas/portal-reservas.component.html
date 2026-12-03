@@ -1,0 +1,73 @@
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-primary">Minhas reservas</h1>
+    <p class="text-gray-500 mt-1">Acompanhe e cancele seus horários.</p>
+  </div>
+  <a routerLink="/portal/horarios" class="bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-800 transition-colors">+ Nova reserva</a>
+</header>
+
+@if (erro()) {
+  <p class="text-sm text-secondary bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-4">{{ erro() }}</p>
+}
+
+<section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+  <h2 class="text-lg font-bold text-neutral-900 mb-4">Próximas</h2>
+  <div class="divide-y divide-gray-100">
+    @for (r of proximas(); track r.id) {
+      <div class="py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 text-center bg-green-50 text-primary rounded-lg py-2">
+            <p class="text-xs font-bold uppercase">{{ data(r).split(' ')[0] }}</p>
+            <p class="text-sm font-bold">{{ r.horario.split(' - ')[0] }}</p>
+          </div>
+          <div>
+            <p class="font-bold text-neutral-900">{{ r.quadraNome }}</p>
+            <p class="text-sm text-gray-500 capitalize">{{ data(r) }} • {{ r.horario }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-[10px] font-bold px-2 py-1 rounded-full uppercase"
+                [class]="r.status === 'EM ANDAMENTO' ? 'bg-green-100 text-primary' : r.status === 'ATRASADO' ? 'bg-red-100 text-secondary' : 'bg-yellow-100 text-yellow-700'">
+            {{ r.status }}
+          </span>
+          <span class="font-bold text-neutral-900 w-24 text-right">{{ r.valor | currency:'BRL':'symbol' }}</span>
+          @if (r.podeCancelar) {
+            <button type="button" (click)="cancelar(r)" [disabled]="cancelandoId() === r.id"
+                    class="text-sm font-bold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-60"
+                    [class]="confirmandoId() === r.id ? 'bg-secondary text-white border-secondary' : 'border-gray-300 text-gray-600 hover:bg-gray-50'">
+              {{ cancelandoId() === r.id ? 'Cancelando...' : confirmandoId() === r.id ? 'Confirmar cancelamento' : 'Cancelar' }}
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="py-6 text-center text-gray-400 font-medium">
+        @if (carregando()) { Carregando... } @else {
+          Você não tem reservas futuras. <a routerLink="/portal/horarios" class="text-primary font-bold hover:underline">Reserve uma quadra</a>
+        }
+      </p>
+    }
+  </div>
+</section>
+
+@if (anteriores().length) {
+  <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <h2 class="text-lg font-bold text-neutral-900 mb-4">Anteriores e canceladas</h2>
+    <div class="divide-y divide-gray-100">
+      @for (r of anteriores(); track r.id) {
+        <div class="py-3 flex items-center justify-between gap-4 text-sm">
+          <div>
+            <p class="font-semibold text-gray-700">{{ r.quadraNome }}</p>
+            <p class="text-gray-500 capitalize">{{ data(r) }} • {{ r.horario }}</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-[10px] font-bold px-2 py-1 rounded-full uppercase" [class]="r.status === 'CANCELADO' ? 'bg-gray-100 text-gray-500' : 'bg-green-50 text-primary'">
+              {{ r.status === 'CANCELADO' ? 'CANCELADA' : 'CONCLUÍDA' }}
+            </span>
+            <span class="text-gray-600 w-24 text-right" [class.line-through]="r.status === 'CANCELADO'">{{ r.valor | currency:'BRL':'symbol' }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}

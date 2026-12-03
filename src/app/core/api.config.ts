@@ -1,6 +1,6 @@
-// URL base do backend .NET (backend/BaitaQuadra.Api). Ajuste para a URL publicada em produção.
+// URL base do backend .NET (backend/BaitaQuadra.Api), que grava no Supabase. Ajuste para a URL publicada em produção.
 export const API_URL = 'http://localhost:5080/api';
 
-// true = modo demonstração: o front usa dados locais (core/mock) e não precisa da API nem do banco.
-// Mude para false quando o backend estiver conectado ao Supabase.
-export const USE_MOCK = true;
+// false = todos os botões e telas falam com a API real e o banco (Supabase).
+// true = modo demonstração com dados locais (core/mock), sem API nem banco.
+export const USE_MOCK = false;

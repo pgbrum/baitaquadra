@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BaitaQuadra.Api.Controllers;
 
 [ApiController]
+[Authorize(Policy = Politicas.Admin)]
 [Route("api/clientes")]
 public class ClientesController(AppDbContext db) : ControllerBase
 {
