@@ -1,0 +1,54 @@
+<div class="flex flex-col max-h-[90vh]">
+  <div class="px-6 pt-6 pb-4 border-b border-gray-100 flex justify-between items-center">
+    <h2 class="text-xl font-bold text-neutral-900">Configurações</h2>
+    <button type="button" (click)="fechar()" class="text-gray-400 hover:text-gray-600 text-xl leading-none" aria-label="Fechar">×</button>
+  </div>
+
+  <div class="overflow-y-auto">
+    <form (ngSubmit)="salvarPerfil()" class="px-6 py-5 space-y-4 border-b border-gray-100">
+      <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide">Minha conta</h3>
+      <label class="block">
+        <span class="text-sm font-semibold text-gray-700">Nome</span>
+        <input name="nome" [(ngModel)]="nome" [disabled]="carregando()" class="mt-1 w-full border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-primary">
+      </label>
+      <label class="block">
+        <span class="text-sm font-semibold text-gray-700">E-mail de acesso</span>
+        <input name="email" type="email" [(ngModel)]="email" [disabled]="carregando()" class="mt-1 w-full border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-primary">
+      </label>
+      @if (erroPerfil()) {
+        <p class="text-sm text-secondary font-medium">{{ erroPerfil() }}</p>
+      }
+      <div class="flex justify-end">
+        <button type="submit" [disabled]="carregando() || salvandoPerfil()" class="bg-primary text-white px-5 py-2 rounded-lg font-bold hover:bg-green-800 transition-colors disabled:opacity-60">
+          {{ salvandoPerfil() ? 'Salvando...' : 'Salvar dados' }}
+        </button>
+      </div>
+    </form>
+
+    <form (ngSubmit)="salvarSenha()" class="px-6 py-5 space-y-4">
+      <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide">Alterar senha</h3>
+      <label class="block">
+        <span class="text-sm font-semibold text-gray-700">Senha atual</span>
+        <input name="senhaAtual" type="password" autocomplete="current-password" [(ngModel)]="senhaAtual" class="mt-1 w-full border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-primary">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block">
+          <span class="text-sm font-semibold text-gray-700">Nova senha</span>
+          <input name="novaSenha" type="password" autocomplete="new-password" [(ngModel)]="novaSenha" class="mt-1 w-full border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-primary">
+        </label>
+        <label class="block">
+          <span class="text-sm font-semibold text-gray-700">Confirmar</span>
+          <input name="confirmacao" type="password" autocomplete="new-password" [(ngModel)]="confirmacao" class="mt-1 w-full border border-gray-200 px-3 py-2 rounded-lg outline-none focus:border-primary">
+        </label>
+      </div>
+      @if (erroSenha()) {
+        <p class="text-sm text-secondary font-medium">{{ erroSenha() }}</p>
+      }
+      <div class="flex justify-end">
+        <button type="submit" [disabled]="salvandoSenha()" class="bg-primary text-white px-5 py-2 rounded-lg font-bold hover:bg-green-800 transition-colors disabled:opacity-60">
+          {{ salvandoSenha() ? 'Salvando...' : 'Alterar senha' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

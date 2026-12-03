@@ -1,0 +1,64 @@
+<header class="bg-white border-b border-gray-200 h-20 flex items-center justify-between px-8 shrink-0 relative z-20">
+  <div class="flex-1 max-w-md">
+    @if (naAbaClientes()) {
+      <form class="relative" (submit)="$event.preventDefault(); buscar(campoBusca)">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+        <input #campoBusca type="search" placeholder="Buscar cliente por nome ou telefone..." aria-label="Buscar clientes"
+               class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm outline-none focus:border-primary transition-colors">
+      </form>
+    }
+  </div>
+  <div class="flex items-center gap-6">
+     <div class="flex gap-4 text-gray-600 text-lg">
+       <!-- Notificações: próximas reservas vindas do banco -->
+       <div class="relative">
+         <button type="button" (click)="alternar('notificacoes')" class="hover:text-primary relative" aria-label="Notificações">
+           🔔
+           @if (pendencias().length) {
+             <span class="absolute -top-1.5 -right-2 bg-secondary text-white text-[10px] font-bold rounded-full min-w-4 h-4 px-1 flex items-center justify-center">{{ pendencias().length }}</span>
+           }
+         </button>
+         @if (menu() === 'notificacoes') {
+           <div class="absolute right-0 mt-3 w-80 bg-white border border-gray-200 rounded-xl shadow-lg text-sm overflow-hidden">
+             <div class="px-4 py-3 border-b border-gray-100 font-bold text-neutral-900 flex justify-between">
+               Próximas reservas
+               @if (carregandoNotificacoes()) { <span class="text-xs font-medium text-gray-400">Atualizando...</span> }
+             </div>
+             <div class="max-h-80 overflow-y-auto">
+               @for (r of proximos(); track r.id) {
+                 <button type="button" (click)="abrirReserva(r)" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex justify-between items-center gap-3 border-b border-gray-50">
+                   <div class="min-w-0">
+                     <p class="font-semibold text-neutral-900 truncate">{{ r.clienteNome }}</p>
+                     <p class="text-xs text-gray-500 truncate">{{ r.quadraInfo }}</p>
+                   </div>
+                   <span class="text-[10px] font-bold px-2 py-1 rounded-full uppercase shrink-0"
+                         [class]="r.status === 'ATRASADO' ? 'bg-red-100 text-secondary' : r.status === 'EM ANDAMENTO' ? 'bg-green-100 text-primary' : 'bg-yellow-100 text-yellow-700'">
+                     {{ r.status }}
+                   </span>
+                 </button>
+               } @empty {
+                 <p class="px-4 py-6 text-center text-gray-400">{{ carregandoNotificacoes() ? 'Carregando...' : 'Nenhuma reserva próxima.' }}</p>
+               }
+             </div>
+           </div>
+         }
+       </div>
+
+       <!-- Usuário logado (dados de /auth/me) -->
+       <div class="relative">
+         <button type="button" (click)="alternar('usuario')" class="hover:text-primary" [title]="auth.usuario()?.email ?? ''" aria-label="Minha conta">👤</button>
+         @if (menu() === 'usuario') {
+           <div class="absolute right-0 mt-3 w-64 bg-white border border-gray-200 rounded-xl shadow-lg text-sm overflow-hidden">
+             <div class="px-4 py-3 border-b border-gray-100">
+               <p class="font-bold text-neutral-900 truncate">{{ auth.usuario()?.nome }}</p>
+               <p class="text-xs text-gray-500 truncate">{{ auth.usuario()?.email }}</p>
+             </div>
+             <button type="button" (click)="configuracoes()" class="w-full text-left px-4 py-3 hover:bg-gray-50 text-gray-700 font-medium">Configurações da conta</button>
+             <button type="button" (click)="sair()" class="w-full text-left px-4 py-3 hover:bg-gray-50 text-gray-700 font-medium border-t border-gray-100">Sair</button>
+           </div>
+         }
+       </div>
+     </div>
+     <button type="button" (click)="novaReserva()" class="bg-primary text-white px-6 py-2.5 rounded-lg font-bold text-sm hover:bg-green-800 transition-colors">Nova Reserva</button>
+  </div>
+</header>

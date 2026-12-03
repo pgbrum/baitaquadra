@@ -1,0 +1,123 @@
+<header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-primary">Reservar quadra</h1>
+    <p class="text-gray-500 mt-1">Escolha o dia, a quadra e um horário livre.</p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button type="button" (click)="mudarDia(-1)" [disabled]="data() <= hoje" class="w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 font-bold disabled:opacity-40" aria-label="Dia anterior">‹</button>
+    <input type="date" [value]="data()" [min]="hoje" [max]="limite" (change)="escolherData($any($event.target).value)"
+           class="h-9 px-3 border border-gray-200 rounded-lg bg-white text-sm outline-none focus:border-primary" aria-label="Data">
+    <button type="button" (click)="mudarDia(1)" [disabled]="data() >= limite" class="w-9 h-9 rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 font-bold disabled:opacity-40" aria-label="Próximo dia">›</button>
+    @if (esportes().length > 1) {
+      <select [ngModel]="filtroEsporte()" (ngModelChange)="filtroEsporte.set($event)" class="h-9 px-3 border border-gray-200 rounded-lg bg-white text-sm outline-none focus:border-primary" aria-label="Esporte">
+        <option value="">Todos os esportes</option>
+        @for (e of esportes(); track e) { <option [value]="e">{{ e }}</option> }
+      </select>
+    }
+  </div>
+</header>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <p class="font-bold text-neutral-900 capitalize">{{ rotuloData() }}</p>
+  <!-- Legenda: só a situação do horário, sem dados de quem reservou -->
+  <div class="flex flex-wrap gap-3 text-xs font-semibold text-gray-600">
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-50 border border-green-300"></span>Livre</span>
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-50 border border-red-200"></span>Ocupada</span>
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gray-200 border border-gray-300"></span>Em manutenção</span>
+    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-tertiary/40 border border-yellow-300"></span>Sua reserva</span>
+  </div>
+</div>
+
+@if (erro()) {
+  <p class="text-sm text-secondary bg-red-50 border border-red-100 rounded-lg px-4 py-3 mb-4">{{ erro() }}</p>
+}
+
+<div class="space-y-5">
+  @for (q of quadrasVisiveis(); track q.id) {
+    <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-xl font-bold text-neutral-900">{{ q.nome }}</h2>
+            <span class="text-[10px] font-bold px-2 py-1 rounded-full uppercase"
+                  [class]="q.status === 'Manutenção' ? 'bg-gray-200 text-gray-600' : livres(q) ? 'bg-green-100 text-primary' : 'bg-red-100 text-secondary'">
+              {{ q.status === 'Manutenção' ? 'Em manutenção' : livres(q) ? livres(q) + ' horário(s) livre(s)' : 'Sem horários livres' }}
+            </span>
+          </div>
+          <p class="text-sm text-gray-500 mt-1">
+            {{ q.esporte || 'Quadra' }}{{ q.tipo ? ' • ' + q.tipo : '' }}{{ q.iluminacao ? ' • ' + q.iluminacao : '' }}{{ q.dimensoes ? ' • ' + q.dimensoes : '' }}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-2xl font-bold text-primary">{{ q.valorHora | currency:'BRL':'symbol' }}</p>
+          <p class="text-xs text-gray-500">por hora</p>
+        </div>
+      </div>
+
+      @if (q.status === 'Manutenção') {
+        <p class="text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-3">Esta quadra está em manutenção e não aceita reservas no momento.</p>
+      } @else {
+        <div class="grid grid-cols-7 gap-2">
+          @for (h of q.horarios; track h.hora; let i = $index) {
+            <button type="button" (click)="selecionar(q, i)" [disabled]="h.situacao !== 'livre'"
+                    class="border rounded-lg py-2 text-sm font-bold transition-colors flex flex-col items-center"
+                    [class]="classeHorario(h.situacao)" [title]="h.hora + ' — ' + rotuloSituacao(h.situacao)">
+              {{ h.hora }}
+              <span class="text-[10px] font-semibold opacity-80">{{ rotuloSituacao(h.situacao) }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  } @empty {
+    <p class="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-400 font-medium">
+      {{ carregando() ? 'Carregando horários...' : 'Nenhuma quadra disponível.' }}
+    </p>
+  }
+</div>
+
+<!-- Confirmação da reserva -->
+@if (selecao(); as s) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-neutral-900/40 animate-[fadeIn_.15s_ease-out]" (click)="fecharSelecao()"></div>
+    <div role="dialog" aria-modal="true" class="relative bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-[subir_.2s_ease-out]">
+      <div class="px-6 pt-6 pb-4 border-b border-gray-100 flex justify-between items-center">
+        <h2 class="text-xl font-bold text-neutral-900">Confirmar reserva</h2>
+        <button type="button" (click)="fecharSelecao()" class="text-gray-400 hover:text-gray-600 text-xl leading-none" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="px-6 py-5 space-y-3 text-sm">
+        <div class="flex justify-between"><span class="text-gray-500">Quadra</span><span class="font-semibold">{{ s.quadra.nome }}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Data</span><span class="font-semibold capitalize">{{ rotuloData() }}</span></div>
+        <div class="flex justify-between items-center">
+          <span class="text-gray-500">Duração</span>
+          <select [ngModel]="horas()" (ngModelChange)="horas.set(+$event)" class="border border-gray-200 rounded-lg px-2 py-1 outline-none focus:border-primary">
+            @for (d of duracoes(); track d) { <option [value]="d">{{ d }} hora{{ d > 1 ? 's' : '' }}</option> }
+          </select>
+        </div>
+        <div class="flex justify-between"><span class="text-gray-500">Horário</span><span class="font-semibold">{{ horarioSelecionado() }}</span></div>
+        <div class="flex justify-between border-t border-gray-100 pt-3"><span class="text-gray-500">Total</span><span class="font-bold text-primary text-lg">{{ total() | currency:'BRL':'symbol' }}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Seu saldo</span><span class="font-semibold">{{ saldo() === null ? '–' : (saldo()! | currency:'BRL':'symbol') }}</span></div>
+
+        @if (saldoInsuficiente()) {
+          <p class="text-sm text-yellow-800 bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
+            Saldo insuficiente para esta reserva.
+            <a routerLink="/portal/saldo" (click)="fecharSelecao()" class="font-bold underline">Adicionar saldo</a>
+          </p>
+        }
+        @if (erroReserva()) {
+          <p class="text-sm text-secondary bg-red-50 border border-red-100 rounded-lg px-3 py-2">{{ erroReserva() }}</p>
+        }
+        <p class="text-xs text-gray-400">O valor é descontado do seu saldo. Cancelando antes do horário, ele volta para a sua conta.</p>
+      </div>
+
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" (click)="fecharSelecao()" class="px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-gray-100">Voltar</button>
+        <button type="button" (click)="confirmar()" [disabled]="reservando() || saldoInsuficiente()" class="bg-primary text-white px-5 py-2 rounded-lg font-bold hover:bg-green-800 transition-colors disabled:opacity-60">
+          {{ reservando() ? 'Reservando...' : 'Confirmar e pagar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
