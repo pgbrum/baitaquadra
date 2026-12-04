@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
@@ -5,7 +6,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/baitaquadra-front/browser",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://baitaquadra-api.onrender.com/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.csr.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://baitaquadra-api-azwi.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.csr.html"
+    }
   ]
 }
